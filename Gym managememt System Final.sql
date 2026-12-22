@@ -140,16 +140,16 @@ BEGIN
 END;
 /
 
--- Insert into admin table
+-- Insert into admin table (synthetic demo records only — login passwords intentionally disabled)
 BEGIN
   INSERT INTO admin (username, password, name, email, user_role)
-  VALUES ('admin1', 'password1', 'Admin One', 'admin1@example.com', 'admin');
+  VALUES ('admin1', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin One', 'admin1@example.com', 'admin');
   
   INSERT INTO admin (username, password, name, email, user_role)
-  VALUES ('admin2', 'password2', 'Admin Two', 'admin2@example.com', 'admin');
+  VALUES ('admin2', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin Two', 'admin2@example.com', 'admin');
   
   INSERT INTO admin (username, password, name, email, user_role)
-  VALUES ('admin3', 'password3', 'Admin Three', 'admin3@example.com', 'admin');
+  VALUES ('admin3', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin Three', 'admin3@example.com', 'admin');
 
   -- Insert into rates table
   INSERT INTO rates (name, charge, description)
@@ -163,19 +163,19 @@ BEGIN
 
   -- Insert into members table
   INSERT INTO members (fullname, username, password, rate_id, contact_number)
-  VALUES ('John Doe', 'johndoe', 'johndoe123', 1, '123-456-7890');
+  VALUES ('John Doe', 'johndoe', 'DISABLED_SET_HASH_BEFORE_USE', 1, '555-0101');
   
   INSERT INTO members (fullname, username, password, rate_id, contact_number)
-  VALUES ('Jane Smith', 'janesmith', 'janesmith123', 2, '987-654-3210');
+  VALUES ('Jane Smith', 'janesmith', 'DISABLED_SET_HASH_BEFORE_USE', 2, '555-0102');
 
   INSERT INTO members (fullname, username, password, rate_id, contact_number)
-  VALUES ('Alice Brown', 'alicebrown', 'alice123', 1, '555-1234');
+  VALUES ('Alice Brown', 'alicebrown', 'DISABLED_SET_HASH_BEFORE_USE', 1, '555-0103');
   
   INSERT INTO members (fullname, username, password, rate_id, contact_number)
-  VALUES ('Bob Green', 'bobgreen', 'bob123', 2, '555-5678');
+  VALUES ('Bob Green', 'bobgreen', 'DISABLED_SET_HASH_BEFORE_USE', 2, '555-0104');
   
   INSERT INTO members (fullname, username, password, rate_id, contact_number)
-  VALUES ('Charlie White', 'charliewhite', 'charlie123', 3, '555-9876');
+  VALUES ('Charlie White', 'charliewhite', 'DISABLED_SET_HASH_BEFORE_USE', 3, '555-0105');
 
   -- Insert into announcements table
   INSERT INTO announcements (message, announcement_date)
@@ -206,13 +206,13 @@ BEGIN
 
   -- Insert into staffs table
   INSERT INTO staffs (username, password, email, admin_id, role)
-  VALUES ('staff1', 'staffpass1', 'staff1@example.com', 1, 'trainer');
+  VALUES ('staff1', 'DISABLED_SET_HASH_BEFORE_USE', 'staff1@example.com', 1, 'trainer');
   
   INSERT INTO staffs (username, password, email, admin_id, role)
-  VALUES ('staff2', 'staffpass2', 'staff2@example.com', 2, 'manager');
+  VALUES ('staff2', 'DISABLED_SET_HASH_BEFORE_USE', 'staff2@example.com', 2, 'manager');
 
   INSERT INTO staffs (username, password, email, admin_id, role)
-  VALUES ('staff3', 'staffpass3', 'staff3@example.com', 3, 'assistant');
+  VALUES ('staff3', 'DISABLED_SET_HASH_BEFORE_USE', 'staff3@example.com', 3, 'assistant');
 
   -- Insert into transactions table
   INSERT INTO transactions (member_id, staff_id, amount, description)

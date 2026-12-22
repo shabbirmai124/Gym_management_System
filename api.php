@@ -111,6 +111,7 @@ try {
                 'roleType'  => 'member',
                 'roleLabel' => 'member',
             ];
+            session_regenerate_id(true);
             $_SESSION['user'] = $user;
             jsonResponse(['user' => $user], 201);
             break;
@@ -129,10 +130,18 @@ try {
             $user = requireAuth();
             if ($user['roleType'] === 'member') {
                 $id = (int)$user['id'];
-                $totalRevenue = (float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM transactions WHERE member_id = $id")->fetchColumn();
-                $attCount = (int)$pdo->query("SELECT COUNT(*) FROM attendance WHERE member_id = $id")->fetchColumn();
-                $presentToday = (int)$pdo->query("SELECT COUNT(*) FROM attendance WHERE member_id = $id AND attendance_date = CURRENT_DATE AND status = 'Present'")->fetchColumn();
-                $pendingRem = (int)$pdo->query("SELECT COUNT(*) FROM reminder WHERE member_id = $id AND status = 'Pending'")->fetchColumn();
+                $revStmt = $pdo->prepare('SELECT COALESCE(SUM(amount),0) FROM transactions WHERE member_id = ?');
+                $revStmt->execute([$id]);
+                $totalRevenue = (float)$revStmt->fetchColumn();
+                $attStmt = $pdo->prepare('SELECT COUNT(*) FROM attendance WHERE member_id = ?');
+                $attStmt->execute([$id]);
+                $attCount = (int)$attStmt->fetchColumn();
+                $presStmt = $pdo->prepare("SELECT COUNT(*) FROM attendance WHERE member_id = ? AND attendance_date = CURRENT_DATE AND status = 'Present'");
+                $presStmt->execute([$id]);
+                $presentToday = (int)$presStmt->fetchColumn();
+                $remStmt = $pdo->prepare("SELECT COUNT(*) FROM reminder WHERE member_id = ? AND status = 'Pending'");
+                $remStmt->execute([$id]);
+                $pendingRem = (int)$remStmt->fetchColumn();
                 $txStmt = $pdo->prepare('SELECT t.*, m.fullname AS member_name FROM transactions t JOIN members m ON t.member_id = m.member_id WHERE t.member_id = ? ORDER BY t.transaction_id DESC LIMIT 5');
                 $txStmt->execute([$id]);
                 $recentTx = $txStmt->fetchAll();
@@ -279,12 +288,23 @@ try {
             }
             if ($method === 'PUT') {
                 $id = (int)($_GET['id'] ?? 0);
+                if ($user['roleType'] === 'member') {
+                    $ownStmt = $pdo->prepare('SELECT member_id FROM attendance WHERE attendance_id = ? LIMIT 1');
+                    $ownStmt->execute([$id]);
+                    $ownerId = $ownStmt->fetchColumn();
+                    if ($ownerId === false || (int)$ownerId !== (int)$user['id']) {
+                        jsonResponse(['error' => 'Insufficient permissions'], 403);
+                    }
+                }
                 $act = $body['action'] ?? '';
                 if ($act === 'check_in') {
                     $pdo->prepare("UPDATE attendance SET status = 'Present', check_in_time = NOW() WHERE attendance_id = ?")->execute([$id]);
                 } elseif ($act === 'check_out') {
                     $pdo->prepare("UPDATE attendance SET status = 'Present', check_in_time = COALESCE(check_in_time, NOW()), check_out_time = NOW() WHERE attendance_id = ?")->execute([$id]);
                 } else {
+                    if ($user['roleType'] === 'member') {
+                        jsonResponse(['error' => 'Insufficient permissions'], 403);
+                    }
                     $st = ($body['status'] ?? 'Present') === 'Absent' ? 'Absent' : 'Present';
                     if ($st === 'Absent') {
                         $pdo->prepare("UPDATE attendance SET status = 'Absent', check_in_time = NULL, check_out_time = NULL WHERE attendance_id = ?")->execute([$id]);
@@ -532,6 +552,7 @@ try {
             jsonResponse(['error' => 'Unknown API action'], 404);
     }
 } catch (PDOException $e) {
-    $msg = $e->getCode() === '23000' ? 'Duplicate or constraint violation' : 'Database error: ' . $e->getMessage();
-    jsonResponse(['error' => $msg], $e->getCode() === '23000' ? 409 : 500);
+    $isConstraint = $e->getCode() === '23000';
+    $msg = $isConstraint ? 'Duplicate or constraint violation' : 'Database error';
+    jsonResponse(['error' => $msg], $isConstraint ? 409 : 500);
 }

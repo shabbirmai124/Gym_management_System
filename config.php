@@ -65,8 +65,8 @@ function requireRoles(array $allowed): array
 
 function verifyPassword(string $input, string $stored): bool
 {
-    if (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2')) {
-        return password_verify($input, $stored);
+    if (!str_starts_with($stored, '$2y$') && !str_starts_with($stored, '$argon2')) {
+        return false;
     }
-    return hash_equals($stored, $input);
+    return password_verify($input, $stored);
 }

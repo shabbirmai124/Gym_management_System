@@ -1,7 +1,21 @@
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+function hashPassword(plain) {
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(String(plain), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(plain, stored) {
+  if (!stored || !String(stored).includes(':')) return false;
+  const [salt, expectedHex] = String(stored).split(':');
+  const actual = scryptSync(String(plain), salt, 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,10 +38,11 @@ const seq = {
   assessments: 2,
 };
 
+// Isolated synthetic demo records (in-memory only — no real database or user data)
 const admins = [
-  { user_id: 1, username: 'admin1', password: 'password1', name: 'Admin One', email: 'admin1@example.com', user_role: 'admin' },
-  { user_id: 2, username: 'admin2', password: 'password2', name: 'Admin Two', email: 'admin2@example.com', user_role: 'admin' },
-  { user_id: 3, username: 'admin3', password: 'password3', name: 'Admin Three', email: 'admin3@example.com', user_role: 'admin' },
+  { user_id: 1, username: 'admin1', password: hashPassword('password1'), name: 'Admin One', email: 'admin1@example.com', user_role: 'admin' },
+  { user_id: 2, username: 'admin2', password: hashPassword('password2'), name: 'Admin Two', email: 'admin2@example.com', user_role: 'admin' },
+  { user_id: 3, username: 'admin3', password: hashPassword('password3'), name: 'Admin Three', email: 'admin3@example.com', user_role: 'admin' },
 ];
 
 const rates = [
@@ -37,11 +52,11 @@ const rates = [
 ];
 
 const members = [
-  { member_id: 1, fullname: 'John Doe', username: 'johndoe', password: 'johndoe123', rate_id: 1, contact_number: '123-456-7890', registration_date: '2024-12-20', status: 'active' },
-  { member_id: 2, fullname: 'Jane Smith', username: 'janesmith', password: 'janesmith123', rate_id: 2, contact_number: '987-654-3210', registration_date: '2024-12-21', status: 'active' },
-  { member_id: 3, fullname: 'Alice Brown', username: 'alicebrown', password: 'alice123', rate_id: 1, contact_number: '555-1234', registration_date: '2024-12-22', status: 'active' },
-  { member_id: 4, fullname: 'Bob Green', username: 'bobgreen', password: 'bob123', rate_id: 2, contact_number: '555-5678', registration_date: '2024-12-23', status: 'active' },
-  { member_id: 5, fullname: 'Charlie White', username: 'charliewhite', password: 'charlie123', rate_id: 3, contact_number: '555-9876', registration_date: '2024-12-24', status: 'active' },
+  { member_id: 1, fullname: 'John Doe', username: 'johndoe', password: hashPassword('johndoe123'), rate_id: 1, contact_number: '555-0101', registration_date: '2024-12-20', status: 'active' },
+  { member_id: 2, fullname: 'Jane Smith', username: 'janesmith', password: hashPassword('janesmith123'), rate_id: 2, contact_number: '555-0102', registration_date: '2024-12-21', status: 'active' },
+  { member_id: 3, fullname: 'Alice Brown', username: 'alicebrown', password: hashPassword('alice123'), rate_id: 1, contact_number: '555-0103', registration_date: '2024-12-22', status: 'active' },
+  { member_id: 4, fullname: 'Bob Green', username: 'bobgreen', password: hashPassword('bob123'), rate_id: 2, contact_number: '555-0104', registration_date: '2024-12-23', status: 'active' },
+  { member_id: 5, fullname: 'Charlie White', username: 'charliewhite', password: hashPassword('charlie123'), rate_id: 3, contact_number: '555-0105', registration_date: '2024-12-24', status: 'active' },
 ];
 
 const announcements = [
@@ -62,9 +77,9 @@ const equipment = [
 ];
 
 const staffs = [
-  { staff_id: 1, username: 'staff1', password: 'staffpass1', email: 'staff1@example.com', admin_id: 1, role: 'trainer' },
-  { staff_id: 2, username: 'staff2', password: 'staffpass2', email: 'staff2@example.com', admin_id: 2, role: 'manager' },
-  { staff_id: 3, username: 'staff3', password: 'staffpass3', email: 'staff3@example.com', admin_id: 3, role: 'assistant' },
+  { staff_id: 1, username: 'staff1', password: hashPassword('staffpass1'), email: 'staff1@example.com', admin_id: 1, role: 'trainer' },
+  { staff_id: 2, username: 'staff2', password: hashPassword('staffpass2'), email: 'staff2@example.com', admin_id: 2, role: 'manager' },
+  { staff_id: 3, username: 'staff3', password: hashPassword('staffpass3'), email: 'staff3@example.com', admin_id: 3, role: 'assistant' },
 ];
 
 const reminders = [
@@ -154,6 +169,7 @@ app.use(express.json());
 
 // Serve static HTML/CSS/JS files safely (block .php/.sql/.md source inspection if desired, or let api.php route handle API)
 app.all('/api.php', (req, res) => {
+  res.setHeader('X-Demo-Mode', 'in-memory');
   const action = String(req.query.action || '');
   const method = req.method;
   const id = req.query.id ? Number(req.query.id) : 0;
@@ -171,15 +187,15 @@ app.all('/api.php', (req, res) => {
 
     let matched = null;
     if (!roleType || roleType === 'admin') {
-      const adm = admins.find((a) => a.username === uname && a.password === pw);
+      const adm = admins.find((a) => a.username === uname && verifyPassword(pw, a.password));
       if (adm) matched = { id: adm.user_id, username: adm.username, name: adm.name || adm.username, email: adm.email, roleType: 'admin', roleLabel: adm.user_role };
     }
     if (!matched && (!roleType || roleType === 'staff')) {
-      const st = staffs.find((s) => s.username === uname && s.password === pw);
+      const st = staffs.find((s) => s.username === uname && verifyPassword(pw, s.password));
       if (st) matched = { id: st.staff_id, username: st.username, name: st.username, email: st.email, roleType: 'staff', roleLabel: st.role };
     }
     if (!matched && (!roleType || roleType === 'member')) {
-      const mem = members.find((m) => m.username === uname && m.password === pw);
+      const mem = members.find((m) => m.username === uname && verifyPassword(pw, m.password));
       if (mem) matched = { id: mem.member_id, username: mem.username, name: mem.fullname, roleType: 'member', roleLabel: 'member' };
     }
     if (!matched) return res.status(401).json({ error: 'Invalid username or password' });
@@ -201,7 +217,7 @@ app.all('/api.php', (req, res) => {
       member_id: ++seq.members,
       fullname,
       username,
-      password,
+      password: hashPassword(password),
       rate_id: body.rate_id ? Number(body.rate_id) : null,
       contact_number: String(body.contact_number || '').trim() || null,
       registration_date: todayDate(),
@@ -269,7 +285,7 @@ app.all('/api.php', (req, res) => {
         member_id: ++seq.members,
         fullname: String(body.fullname).trim(),
         username: uname,
-        password: String(body.password),
+        password: hashPassword(body.password),
         rate_id: body.rate_id ? Number(body.rate_id) : null,
         contact_number: String(body.contact_number || '').trim() || null,
         registration_date: todayDate(),
@@ -283,7 +299,7 @@ app.all('/api.php', (req, res) => {
       if (!mem) return res.status(404).json({ error: 'Member not found' });
       if (body.fullname) mem.fullname = String(body.fullname).trim();
       if (body.username) mem.username = String(body.username).trim();
-      if (body.password) mem.password = String(body.password);
+      if (body.password) mem.password = hashPassword(body.password);
       if (body.rate_id !== undefined) mem.rate_id = body.rate_id ? Number(body.rate_id) : null;
       if (body.contact_number !== undefined) mem.contact_number = String(body.contact_number || '').trim() || null;
       if (body.status) mem.status = body.status === 'inactive' ? 'inactive' : 'active';
@@ -356,6 +372,9 @@ app.all('/api.php', (req, res) => {
     if (method === 'PUT') {
       const rec = attendance.find((a) => a.attendance_id === id);
       if (!rec) return res.status(404).json({ error: 'Record not found' });
+      if (user.roleType === 'member' && rec.member_id !== user.id) {
+        return res.status(403).json({ error: 'Insufficient permissions' });
+      }
       if (body.action === 'check_in') {
         rec.status = 'Present';
         rec.check_in_time = nowIso();
@@ -364,6 +383,7 @@ app.all('/api.php', (req, res) => {
         if (!rec.check_in_time) rec.check_in_time = nowIso();
         rec.check_out_time = nowIso();
       } else if (body.status) {
+        if (user.roleType === 'member') return res.status(403).json({ error: 'Insufficient permissions' });
         rec.status = body.status === 'Absent' ? 'Absent' : 'Present';
         if (rec.status === 'Absent') { rec.check_in_time = null; rec.check_out_time = null; }
         else if (!rec.check_in_time) rec.check_in_time = nowIso();
@@ -418,7 +438,7 @@ app.all('/api.php', (req, res) => {
       const st = {
         staff_id: ++seq.staffs,
         username: String(body.username || '').trim(),
-        password: String(body.password || ''),
+        password: hashPassword(body.password || ''),
         email: String(body.email || '').trim(),
         admin_id: body.admin_id ? Number(body.admin_id) : user.id,
         role: String(body.role || 'staff').trim(),
@@ -430,7 +450,7 @@ app.all('/api.php', (req, res) => {
       const st = staffs.find((s) => s.staff_id === id);
       if (!st) return res.status(404).json({ error: 'Staff not found' });
       if (body.username) st.username = String(body.username).trim();
-      if (body.password) st.password = String(body.password);
+      if (body.password) st.password = hashPassword(body.password);
       if (body.email) st.email = String(body.email).trim();
       if (body.role) st.role = String(body.role).trim();
       if (body.admin_id !== undefined) st.admin_id = body.admin_id ? Number(body.admin_id) : null;
@@ -613,6 +633,16 @@ app.all('/api.php', (req, res) => {
   }
 
   return res.status(404).json({ error: 'Unknown API action' });
+});
+
+const blockedPattern = /(?:^|\/)\.|(?:\.(?:php|sql|md|docx|lock)$)|^\/(?:server\.js|package(?:-lock)?\.json|metadata\.json)$/i;
+app.use((req, res, next) => {
+  let decodedPath = req.path;
+  try { decodedPath = decodeURIComponent(req.path); } catch { return res.status(400).end(); }
+  if (blockedPattern.test(decodedPath)) {
+    return res.status(404).end();
+  }
+  next();
 });
 
 app.use(express.static(__dirname));

@@ -106,7 +106,9 @@ A complete, modern, responsive Gym Management System built exclusively with **HT
 
 ---
 
-## Seeded Demo Accounts
+## Seeded Demo Accounts (In-Memory Preview Only)
+
+> **Important:** These credentials use **synthetic placeholder data** (`@example.com`, `555-01xx`) and work **only** in the isolated in-memory preview runner (`server.js`). They are **intentionally disabled** in `schema.sql` and `Gym managememt System Final.sql` (`DISABLED_SET_HASH_BEFORE_USE`), and `config.php` rejects plaintext passwords so these defaults cannot authenticate against any real database or service.
 
 | Role | Username | Password |
 |---|---|---|
@@ -133,12 +135,12 @@ This project is pre-configured to work out-of-the-box with **XAMPP** (default `r
    - Open **`http://localhost/phpmyadmin`** in your browser.
    - Click the **Import** tab at the top.
    - Click **Choose File** and select `schema.sql` from your `gym-management` folder, then click **Import / Go**.
-   - This automatically creates the `gym_management` database, all 12 tables, foreign keys, and seeded demo accounts.
+   - This automatically creates the `gym_management` database, all 12 tables, foreign keys, and synthetic seed data. Seeded admin/staff/member passwords are disabled by default — create a member via **Member Sign Up**, or set real PHP `password_hash()` hashes in the database for admin/staff access.
 4. **Verify `config.php` (Optional)**
-   - Default XAMPP settings (`127.0.0.1`, port `3306`, database `gym_management`, user `root`, password `""`) are already set in `config.php`. Update them only if you changed your MySQL port or root password.
+   - Default local XAMPP settings (`127.0.0.1`, port `3306`, database `gym_management`, user `root`, password `""`) are set as fallbacks in `config.php`. For any non-local environment, always set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and a strong `DB_PASS` via environment variables.
 5. **Launch the Website**
    - Open **`http://localhost/gym-management/`** in your browser.
-   - Sign in using any seeded account (e.g., `admin1` / `password1`, `staff1` / `staffpass1`, or `johndoe` / `johndoe123`), or click **Member Sign Up** to create a new member.
+   - Click **Member Sign Up** to create a new member account, or configure hashed admin/staff passwords directly in MySQL.
 
 ---
 

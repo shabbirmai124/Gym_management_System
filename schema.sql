@@ -173,12 +173,14 @@ CREATE TABLE fitness_assessments (
 );
 
 -- ============================================================================
--- Seed Data
+-- Seed Data (Synthetic demo records only — login passwords are intentionally
+-- disabled. Replace them with real password_hash() bcrypt/argon2 hashes before
+-- using this database outside local testing.)
 -- ============================================================================
 INSERT INTO admin (username, password, name, email, user_role) VALUES
-  ('admin1', 'password1', 'Admin One', 'admin1@example.com', 'admin'),
-  ('admin2', 'password2', 'Admin Two', 'admin2@example.com', 'admin'),
-  ('admin3', 'password3', 'Admin Three', 'admin3@example.com', 'admin');
+  ('admin1', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin One', 'admin1@example.com', 'admin'),
+  ('admin2', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin Two', 'admin2@example.com', 'admin'),
+  ('admin3', 'DISABLED_SET_HASH_BEFORE_USE', 'Admin Three', 'admin3@example.com', 'admin');
 
 INSERT INTO rates (name, charge, description) VALUES
   ('Fitness Plan', 50.00, 'Includes access to all gym equipment and classes'),
@@ -186,11 +188,11 @@ INSERT INTO rates (name, charge, description) VALUES
   ('Swimming Plan', 60.00, 'Provides access to the swimming pool and swim classes');
 
 INSERT INTO members (fullname, username, password, rate_id, contact_number) VALUES
-  ('John Doe', 'johndoe', 'johndoe123', 1, '123-456-7890'),
-  ('Jane Smith', 'janesmith', 'janesmith123', 2, '987-654-3210'),
-  ('Alice Brown', 'alicebrown', 'alice123', 1, '555-1234'),
-  ('Bob Green', 'bobgreen', 'bob123', 2, '555-5678'),
-  ('Charlie White', 'charliewhite', 'charlie123', 3, '555-9876');
+  ('John Doe', 'johndoe', 'DISABLED_SET_HASH_BEFORE_USE', 1, '555-0101'),
+  ('Jane Smith', 'janesmith', 'DISABLED_SET_HASH_BEFORE_USE', 2, '555-0102'),
+  ('Alice Brown', 'alicebrown', 'DISABLED_SET_HASH_BEFORE_USE', 1, '555-0103'),
+  ('Bob Green', 'bobgreen', 'DISABLED_SET_HASH_BEFORE_USE', 2, '555-0104'),
+  ('Charlie White', 'charliewhite', 'DISABLED_SET_HASH_BEFORE_USE', 3, '555-0105');
 
 INSERT INTO announcements (message, announcement_date) VALUES
   ('Welcome to the system!', '2024-12-25'),
@@ -203,9 +205,9 @@ INSERT INTO equipment (name, amount, quantity, description) VALUES
   ('Exercise Bike', 800.00, 5, 'Comfortable exercise bike for low-impact cardio');
 
 INSERT INTO staffs (username, password, email, admin_id, role) VALUES
-  ('staff1', 'staffpass1', 'staff1@example.com', 1, 'trainer'),
-  ('staff2', 'staffpass2', 'staff2@example.com', 2, 'manager'),
-  ('staff3', 'staffpass3', 'staff3@example.com', 3, 'assistant');
+  ('staff1', 'DISABLED_SET_HASH_BEFORE_USE', 'staff1@example.com', 1, 'trainer'),
+  ('staff2', 'DISABLED_SET_HASH_BEFORE_USE', 'staff2@example.com', 2, 'manager'),
+  ('staff3', 'DISABLED_SET_HASH_BEFORE_USE', 'staff3@example.com', 3, 'assistant');
 
 INSERT INTO reminder (name, message, status, reminder_date, reminder_time, member_id) VALUES
   ('Payment Reminder', 'Your payment is due.', 'Pending', '2024-12-28', '10:00:00', 1),
