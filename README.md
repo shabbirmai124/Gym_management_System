@@ -106,9 +106,9 @@ A complete, modern, responsive Gym Management System built exclusively with **HT
 
 ---
 
-## Seeded Demo Accounts (In-Memory Preview Only)
+## Demo / Test Accounts (Portfolio Testing Only — Sample Data)
 
-> **Important:** These credentials use **synthetic placeholder data** (`@example.com`, `555-01xx`) and work **only** in the isolated in-memory preview runner (`server.js`). They are **intentionally disabled** in `schema.sql` and `Gym managememt System Final.sql` (`DISABLED_SET_HASH_BEFORE_USE`), and `config.php` rejects plaintext passwords so these defaults cannot authenticate against any real database or service.
+> **Demo Mode Notice:** The credentials below are **demo/test accounts only for portfolio testing with sample data** (`@example.com`, `555-01xx`). They do **not** connect to any real service, external API, or production database, and work only in the isolated in-memory preview runner (`server.js`). They are intentionally disabled in `schema.sql` and `Gym managememt System Final.sql` (`DISABLED_SET_HASH_BEFORE_USE`), and `config.php` rejects plaintext passwords.
 
 | Role | Username | Password |
 |---|---|---|
